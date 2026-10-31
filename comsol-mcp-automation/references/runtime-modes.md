@@ -101,5 +101,5 @@ Use this order when unsure:
 
 ## 6. Companion Skill Boundary
 
-If the core problem is still "which COMSOL example or coupling family should I start from", use `comsol-electrochem-fluid` first.
+If the core problem is still "which COMSOL example or coupling family should I start from", use `comsol-physics-materials` first.
 Once the modeling family is chosen, this skill takes over for execution, orchestration, and automation.

@@ -249,6 +249,8 @@ def get_mcp_server_info() -> dict[str, object]:
         "package_importable": False,
         "registered_in_claude_json": False,
         "registered_in_codex_config": False,
+        "registered_in_cursor_config": False,
+        "registered_in_opencode_config": False,
         "local_clones": [],
     }
     try:
@@ -320,26 +322,41 @@ def get_mcp_server_info() -> dict[str, object]:
         except Exception as exc:
             info["codex_config_error"] = str(exc)
 
-    # Also check opencode.json
+    cursor_config = Path.home() / ".cursor" / "mcp.json"
+    if cursor_config.exists():
+        try:
+            with open(cursor_config, encoding="utf-8") as fh:
+                cursor = json.load(fh)
+            cursor_servers = (cursor.get("mcpServers") or {}).keys()
+            cursor_comsol = [n for n in cursor_servers if "comsol" in n.lower()]
+            if cursor_comsol:
+                info["registered_in_cursor_config"] = True
+                existing = info.get("registered_names", [])
+                info["registered_names"] = existing + cursor_comsol
+                configs = info.get("registered_configs", [])
+                info["registered_configs"] = configs + [str(cursor_config)]
+        except Exception as exc:
+            info["cursor_config_error"] = str(exc)
+
     opencode_config = Path.home() / ".config" / "opencode" / "opencode.json"
     if opencode_config.exists():
         try:
             with open(opencode_config, encoding="utf-8") as fh:
                 oc = json.load(fh)
-            oc_servers = (oc.get("mcpServers") or {}).keys()
+            oc_servers = (oc.get("mcp") or oc.get("mcpServers") or {}).keys()
             oc_comsol = [n for n in oc_servers if "comsol" in n.lower()]
             if oc_comsol:
-                info["registered_in_claude_json"] = True
+                info["registered_in_opencode_config"] = True
                 existing = info.get("registered_names", [])
                 info["registered_names"] = existing + oc_comsol
                 configs = info.get("registered_configs", [])
                 info["registered_configs"] = configs + [str(opencode_config)]
-        except Exception:
-            pass
+        except Exception as exc:
+            info["opencode_config_error"] = str(exc)
 
     candidates = [
         Path(os.environ.get("COMSOL_AUTOMATION_ROOT", "") or ".") / "COMSOL_Multiphysics_MCP",
-        Path("D:/code/COMSOL_Multiphysics_MCP"),
+        Path("D:/VScode file/github/COMSOL_Multiphysics_MCP"),
         Path.home() / "code" / "COMSOL_Multiphysics_MCP",
         Path.home() / "COMSOL_Multiphysics_MCP",
     ]
@@ -367,7 +384,12 @@ def build_report() -> dict[str, object]:
                 docs.append(str(candidate))
 
     recommendation = "manual_setup_needed"
-    if roots and (mcp_info.get("registered_in_claude_json") or mcp_info.get("registered_in_codex_config")):
+    if roots and (
+        mcp_info.get("registered_in_claude_json")
+        or mcp_info.get("registered_in_codex_config")
+        or mcp_info.get("registered_in_cursor_config")
+        or mcp_info.get("registered_in_opencode_config")
+    ):
         recommendation = "mcp_server_ready"
     elif roots and mph_info.get("available"):
         recommendation = "direct_mph_ready"
@@ -446,12 +468,22 @@ def print_human(report: dict[str, object]) -> None:
         print(f"  - package: importable ({origin})")
     else:
         print("  - package: not importable")
-    if mcp_info.get("registered_in_claude_json") or mcp_info.get("registered_in_codex_config"):
+    registered = (
+        mcp_info.get("registered_in_claude_json")
+        or mcp_info.get("registered_in_codex_config")
+        or mcp_info.get("registered_in_cursor_config")
+        or mcp_info.get("registered_in_opencode_config")
+    )
+    if registered:
         names = mcp_info.get("registered_names", [])
         print(f"  - registered: {names}")
         configs = mcp_info.get("registered_configs", [])
         if configs:
             print(f"  - configs: {configs}")
+        if mcp_info.get("registered_in_cursor_config"):
+            print("  - cursor: yes")
+        if mcp_info.get("registered_in_opencode_config"):
+            print("  - opencode: yes")
     else:
         print("  - not registered in host MCP config")
     clones = mcp_info.get("local_clones", [])

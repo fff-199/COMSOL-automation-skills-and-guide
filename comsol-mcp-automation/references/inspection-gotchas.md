@@ -595,3 +595,46 @@ A global `cCu_min` time series cannot distinguish these. Always pull the
 radial profile first. In the Cu-foil case this single plot overturned an
 earlier (wrong) "bulk depletion" diagnosis: bulk stayed at 564 mol/m³
 everywhere, only the 1 mm cathode diffusion layer dropped to 52.
+
+---
+
+## 16. Verify `isActive()` First — Do Not Diagnose Disabled Physics or Features
+
+When diagnosing a failed solve by XML parsing or scanning the model feature tree, **always verify `isActive()` and study step feature activation before auditing equations or expressions**.
+
+### Symptom & False Diagnosis Trap
+In a coupled model (e.g. `tcd` + `bf`), features that the user explicitly disabled (e.g., fluid interface `bf`, separator `sep1`) still preserve all their internal XML parameter strings (such as recursive velocity definitions `u = ... * u` or references to uncomputed fields `bf.phil`).
+
+If a diagnosis script parses `dmodel.xml` or loops through all features without checking `f.isActive()`, it will flag these dormant/disabled expressions as the "root cause" of the solve failure, producing completely misleading feedback.
+
+### Correct Audit Procedure
+1. **Check interface activation**: `physics.isActive()` in MPh, or `p:activate` map in the study step.
+2. **Check feature activation**: `feature.isActive()` in MPh, or `flags="DISABLED"` / `entityFlags` in XML.
+3. **Check study-step selection**: A feature may be active in the model tree but unchecked/disabled under `Study -> Physics and Variables Selection`. Verify `study.feature(step).getString('activate')`.
+4. **Rule**: Filter the feature list with `if not f.isActive(): continue` before inspecting properties, expressions, or kinetics.
+
+---
+
+## 17. GUI-Hidden / Dormant Properties in Electrode Kinetics (e.g. `rcathodic` under `MassActionLaw`)
+
+In Tertiary Current Distribution (`tcd`), inspecting feature properties or XML often reveals properties from previously selected modes that are currently inactive and hidden in the GUI.
+
+### Symptom & False Diagnosis Trap
+An inspection of `es2.er1` reports:
+```python
+i0Type = 'MassActionLaw'
+ConcentrationDependenceType = 'GenericReactionOrders'
+rcathodic = 2
+```
+A naive audit flags `rcathodic = 2` as an active bug / non-physical reaction order.
+
+### Why this is a false alarm
+- In COMSOL's Butler-Volmer kinetics formulation, when `i0Type` is set to `MassActionLaw` (质量作用定律), COMSOL **exclusively derives the concentration factors from the stoichiometric coefficients** ($\nu_i$, e.g. $\nu_{\text{cCu}} = -1 \implies c_{\text{Cu}}^1$).
+- The GUI completely hides the `GenericReactionOrders` table.
+- The property `rcathodic = 2` is merely a dormant background record left over from a previous mode switch and has **zero influence** on the assembled equations.
+
+### Rule
+1. Always check the primary governing switch (`i0Type` or `ElectrodeKinetics`) first.
+2. If `i0Type == 'MassActionLaw'`, audit only the stoichiometric coefficients (`Vi0`, `Vib`, `n`) and `i0_ref`. Ignore `rcathodic`, `ranodic`, and `rgeneric`.
+3. Only audit `rcathodic` / `ranodic` when `i0Type == 'GenericReactionOrders'` or `ConcentrationDependent`.
+

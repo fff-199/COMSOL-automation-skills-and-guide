@@ -105,7 +105,7 @@ python -m pip install -e .
 
 Repo is ~491 MB (PDF knowledge base committed). Always shallow-clone.
 
-**This machine note**: Data has been moved off C drive. PDF and knowledge base data lives on `D:\COMSOL_MCP_Data\` with junction links from the repo. See `comsol-mcp-automation/references/mcp-server.md` for current paths.
+**This machine note** (⚠️ 本机专用,跨机器需重新探测):PDF 与 knowledge_base 的实际位置以 `comsol-mcp-automation/references/mcp-server.md` § "Data paths" 中的"当前实测值"列为准 — 不要假设盘符、用户名或 junction 结构与本机相同。本机数据是仓库内的实体目录(非 junction),位置见该表。
 
 Register in host MCP config (~/.claude.json or equivalent) under `mcpServers`:
 

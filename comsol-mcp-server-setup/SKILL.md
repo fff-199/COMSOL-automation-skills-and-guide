@@ -1,6 +1,6 @@
 ---
 name: comsol-mcp-server-setup
-description: "Use when an agent needs to upgrade an existing comsol-mcp-automation skill so the host AI tool can drive COMSOL end-to-end through the open-source wjc9011 COMSOL MCP server (80+ MCP tools). This skill encodes the full setup recipe: shallow-clone the server, install it, register it in the host config, fix the local probe to discover COMSOL bundled JRE, and rewrite the skill runtime-mode decision tree so the MCP server is Priority 1. Reproducible across machines with no hardcoded paths."
+description: "Use when an agent needs to upgrade an existing comsol-mcp-automation skill so the host AI tool can drive COMSOL end-to-end through the open-source wjc9011 COMSOL MCP server (138 MCP tools). This skill encodes the full setup recipe: shallow-clone the server, install it, register it in the host config, fix the local probe to discover COMSOL bundled JRE, and rewrite the skill runtime-mode decision tree so the MCP server is Priority 1. Reproducible across machines with no hardcoded paths."
 ---
 
 # COMSOL MCP Server Setup
@@ -90,7 +90,8 @@ In the existing `comsol-mcp-automation` skill, three files need updates — see 
 
 1. `SKILL.md` — promote MCP server to Priority 1 in the runtime-mode list; mention the bundled JRE in the probe checklist.
 2. `references/runtime-modes.md` — insert a new §1 "MCP Server" describing when to pick it; renumber the existing three modes; update the four-line selection heuristic.
-3. New file `references/mcp-server.md` — full 80+ tool catalogue grouped by Session / Model / Geometry / Physics / Mesh / Study / Results / Knowledge, plus install steps and known limitations (mesh control is shallow → fall back to Java export for swept layers / boundary-layer meshes).
+3. New file `references/mcp-server.md` — full 125-tool catalogue grouped by Session / Model / Geometry / Physics / Mesh / Study / Results / Knowledge, plus install steps and known limitations (mesh control is shallow → fall back to Java export for swept layers / boundary-layer meshes).
+4. Keep the cross-skill links intact while editing `SKILL.md`: the references to `comsol-live-monitor` (attach on every long/transient/headless solve; its toolkit root is the `COMSOL_MONITOR_ROOT` env var) and to `comsol-physics-materials` (example-selection handoff) are current behavior, not decoration — do not strip them when promoting the MCP server.
 
 ### 6. Verify
 
@@ -119,12 +120,12 @@ The probe and SKILL edits are local skill files; revert via git or by re-pasting
 - **One COMSOL client per Python process**: the server is singleton inside its process. If a session goes bad, restart the MCP server process — do not spawn a second client in the same process.
 - **JVM Startup Hang inside FastMCP**: On Windows, initializing the JVM (`jpype.startJVM()` or `mph.Client()`) inside a synchronous tool handler will deadlock/hang indefinitely because FastMCP executes the tool in an AnyIO worker thread. To solve this, always pre-initialize the COMSOL session (`session_manager.start()`) on the main thread in `src/server.py` before calling `mcp.run()`.
 - **Mesh control is shallow**: only `mesh_create` / `_list` / `_info`. For sequences with size, distribution, swept layers, or boundary-layer meshes, fall back to Java export.
-- **First start is slow**: sentence-transformers downloads model weights from huggingface; set `HF_ENDPOINT` to a mirror in restricted networks. On this machine, the model is already cached and data lives on `D:\COMSOL_MCP_Data\` (see `comsol-mcp-automation/references/mcp-server.md` for full path details).
+- **First start is slow**: sentence-transformers downloads model weights from huggingface; set `HF_ENDPOINT` to a mirror in restricted networks. On this machine, the model is already cached. PDF 知识库与向量索引的实际路径见 `comsol-mcp-automation/references/mcp-server.md` § "Data paths"(⚠️ 本机专用,跨机器需重新探测 — 不要假设 `D:\COMSOL_MCP_Data\`)。
 - **Optional deps are required by pyproject**: `chromadb`/`sentence-transformers`/`torch` are listed as required even though the README calls them optional. Don't try to install without them — pip will fail. If the user wants a slim install, fork the repo and remove them from `pyproject.toml`.
 
 ## References
 
 - `references/probe-patch.md` — exact code blocks to add/replace in `probe_comsol_env.py`.
 - `references/skill-edits.md` — the SKILL.md / runtime-modes.md / mcp-server.md edits, copy-pasteable.
-- `references/tool-catalogue.md` — full 80+ MCP tool reference.
+- `references/tool-catalogue.md` — full MCP tool reference (导出机 2026-10-25 合并 v6.2 后 = 103 upstream incl. 10 `electrochemistry_*` + 32 fork-added: 4 audit + 18 modify + 7 static_catalog + 3 physicsbuilder = **135**; 本机已于 2026-10-25 按 `E:\comsol-mcp-fork` 的 INSTALL.md 路线 B 部署升级至 v6.2, 135 工具, see its "Audit & Write-path", "Static Catalog", "PhysicsBuilder", and "Electrochemistry" sections).
 - Upstream: <https://github.com/wjc9011/COMSOL_Multiphysics_MCP>

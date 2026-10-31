@@ -98,4 +98,4 @@ When the user asks questions like:
 - which multiphysics interface family to choose
 - whether the model should be 1D, 2D, axisymmetric, or 3D
 
-handoff to `comsol-electrochem-fluid` first, then return here for automation.
+handoff to `comsol-physics-materials` first, then return here for automation.
