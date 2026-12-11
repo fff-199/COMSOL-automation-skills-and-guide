@@ -1,6 +1,6 @@
 ---
 name: comsol-mcp-automation
-description: 'Use when the user wants to automate COMSOL Multiphysics on this Windows machine through an MCP server (138 tools: geometry, physics, BCs, materials, mesh, solve, results, plus exhaustive model audit/diff, nested-feature/solver/postprocessing write-paths, 7 session-free static_catalog_* tools, 3 custom physicsbuilder_* tools, and 3 simulation knowledge tools: model_dossier, solver_recipe, knowledge_query), MPh, Java export, or batch workflows: probe the local COMSOL environment, start or connect sessions, load or create models, change parameters, build geometry, assign physics or boundary conditions, mesh, solve, extract results, export artifacts, or search installed COMSOL documentation. Prefer this skill for direct automation and execution-path decisions between MCP server, MPh, Java export, and existing .mph batch runs. Combine with comsol-physics-materials when the task also needs physics interface selection, materials definition, or application library example matching, or comsol-mesh-engineering for advanced meshing.'
+description: 'Use when the user wants to automate COMSOL Multiphysics on this Windows machine through an MCP server (140 upstream / 142 fork tools: geometry, physics, BCs, materials, mesh, solve, results, plus exhaustive model audit/diff, nested-feature/selection/geometry/solver/postprocessing write-paths, 7 session-free static_catalog_* tools, 3 custom physicsbuilder_* tools, and 3 simulation knowledge tools: model_dossier [upstream PR #28], solver_recipe, knowledge_query), MPh, Java export, or batch workflows: probe the local COMSOL environment, start or connect sessions, load or create models, change parameters, build geometry, assign physics or boundary conditions, mesh, solve, extract results, export artifacts, or search installed COMSOL documentation. Prefer this skill for direct automation and execution-path decisions between MCP server, MPh, Java export, and existing .mph batch runs. Combine with comsol-physics-materials when the task also needs physics interface selection, materials definition, or application library example matching, or comsol-mesh-engineering for advanced meshing.'
 ---
 
 # COMSOL MCP Automation
@@ -9,7 +9,7 @@ description: 'Use when the user wants to automate COMSOL Multiphysics on this Wi
 
 1. Probe the machine before assuming any COMSOL path, Python package, Java runtime, or local toolkit location.
 2. Choose the runtime mode deliberately, in this priority order:
-   - **MCP server (`wjc9011/COMSOL_Multiphysics_MCP`, locally forked)** when the probe reports `registered_in_claude_json: true` - most complete path for from-scratch conversational automation (fork v6.5 deployed locally = 138 tools; includes 7 offline static_catalog_* tools, 3 custom physicsbuilder_* tools, 3 simulation-knowledge tools: model_dossier, solver_recipe, knowledge_query, and 4 module solver recipes; active in sessions after the host reconnects — see references/mcp-server.md § "Data paths").
+   - **MCP server (`wjc9011/COMSOL_Multiphysics_MCP`, 140 upstream tools; or `fff-199/COMSOL_Multiphysics_MCP` fork, 142 tools)** when the probe reports `registered_in_claude_json: true` (or registered in any active host config) - most complete path for from-scratch conversational automation (includes PR #25 audit/modify/static_catalog/physicsbuilder, PR #27 selection write paths & geometry feature delete, PR #28 session-free `model_dossier`, plus fork `solver_recipe` & `knowledge_query` — see references/mcp-server.md).
    - direct MPh control when MCP server is not registered but `mph` imports.
    - Java export plus `comsolcompile` or `comsolbatch` for GUI-validated models or when MPh's high-level API is too narrow.
    - existing `.mph` batch runs when the model is already stable and only inputs or outputs change.
@@ -32,7 +32,7 @@ description: 'Use when the user wants to automate COMSOL Multiphysics on this Wi
    - **必须提供完整的“COMSOL 模型树 GUI 节点 -> 底层数学控制方程 -> 真实物理机制”三层 1:1 映射解析**：
      1. **精确节点与内部 Tag 对齐**：明确列出每个物理场接口及其子特征（如 solid 下的线弹性材料 lemm1、热膨胀 thexp1、边界载荷 bndl1、辊支撑 rol1、自由 free1；c_pde 下的系数形式偏微分方程 cfeq1、零通量 zf1、通量/源 flux1；ec 下的固体中的电流守恒 cucn1、电绝缘 ins1、接地 gnd1、法向电流密度 cur1 等）；
      2. **作用几何实体**：明确注明作用的域（Domain）、边界（Boundary）、边（Edge）或点（Point）编号与物理几何位置；
-     3. **底层数学偏微分方程与弱形式**：明确写出 COMSOL 在该节点上实际装配执行的控制方程（如将系数形式 PDE 的通用系数 $e_a, d_a, c, lpha, \gamma, eta, a, f$ 逐项代换还原为 Fick 第二定律 $\frac{\partial c_s}{\partial t} = \nabla \cdot (D_s \nabla c_s)$，将通量边界 $g = -j_{\rm loc}/F$ 还原为法拉第界面通量，将热膨胀 $dL = \varepsilon_{\rm chem}$ 还原为本征收缩应变 $\boldsymbol{\varepsilon}_{\rm in} = \varepsilon_{\rm chem}\mathbf{I}$）；
+     3. **底层数学偏微分方程与弱形式**：明确写出 COMSOL 在该节点上实际装配执行的控制方程（如将系数形式 PDE 的通用系数 $e_a, d_a, c, \alpha, \gamma, \beta, a, f$ 逐项代换还原为 Fick 第二定律 $\frac{\partial c_s}{\partial t} = \nabla \cdot (D_s \nabla c_s)$，将通量边界 $g = -j_{\rm loc}/F$ 还原为法拉第界面通量，将热膨胀 $dL = \varepsilon_{\rm chem}$ 还原为本征收缩应变 $\boldsymbol{\varepsilon}_{\rm in} = \varepsilon_{\rm chem}\mathbf{I}$）；
      4. **深层物理机理与工程必要性解释**：深入阐述边界条件的真实力学与电化学含义（如深入阐明为什么必须使用“辊支撑（Roller）”滑动镜面对称而绝对不能误用“固定约束（Fixed）”，固定约束如何因锁死横向泊松滑移而激发人造应力奇异性导致求解器发散；阐明电荷守恒与电流颈缩聚焦的物理机制）。
    - **闭环数据流拓扑图**：对于强非线性多物理场耦合，必须绘制 Mermaid 闭环数据流图，打通变量区（var）在各个物理场节点间的传递链路。
 5. If the user is still deciding which COMSOL example or coupling family to start from, combine this skill with `comsol-physics-materials` first. If configuring or tuning boundary layers, structured quad/hex meshes, refinement, or mesh quality diagnostics, combine with `comsol-mesh-engineering`.
@@ -45,9 +45,8 @@ description: 'Use when the user wants to automate COMSOL Multiphysics on this Wi
 
 ## AI 仿真决策树（知识资产路由，2026-10-25 知识体系接入）
 
-> 本机知识库 canonical：`%COMSOL_KNOWLEDGE%`（默认 `F:\comsol files\COMSOL逆向笔记\`；导航 `00_总览.md`；数据在 `%COMSOL_KNOWLEDGE%\case数据\`）。
-> 其他机器：设 `COMSOL_KNOWLEDGE` 环境变量指向分发包中的知识目录，或直接用 MCP 工具（`static_catalog_*` / `model_dossier` / `solver_recipe`）。
-> **本机快捷方式**：`python "%COMSOL_KNOWLEDGE%\case数据\scripts\ai_knowledge.py" <key> [query]` 一步查全部知识资产（14 个 key：variables/expr_funcs/cfd_recipe/ec_recipe/material_map/...），无需 MCP。
+> 知识库根目录由环境变量 `%COMSOL_KNOWLEDGE%` 指定（导航 `00_总览.md`；数据在 `%COMSOL_KNOWLEDGE%\case数据\`）；未配置本地知识目录时，直接调用免会话 MCP 工具（`static_catalog_*` / `model_dossier` / `solver_recipe` / `knowledge_query`）。
+> **离线 CLI 快捷方式**：`python "%COMSOL_KNOWLEDGE%\case数据\scripts\ai_knowledge.py" <key> [query]` 一步查全部知识资产（14 个 key：variables/expr_funcs/cfd_recipe/ec_recipe/material_map/...），无需启动 COMSOL。
 > 原则：**先查静态知识，再动 COMSOL**——类型/属性/变量/配方全部可离线校验，禁止凭记忆臆造。
 
 | 场景 | 动作（按序） |
@@ -56,7 +55,7 @@ description: 'Use when the user wants to automate COMSOL Multiphysics on this Wi
 | 设特征属性前 | `static_catalog_properties(layer, type)`（geom135/mesh46/sol20+85/study79…）或 features 树内 props |
 | 写后处理表达式前 | `static_catalog_variables(query, module)`（19,170 变量定义）+ `%COMSOL_KNOWLEDGE%\case数据\expression_functions.json`（165 内置函数签名） |
 | 不收敛排障 | 先读 `%COMSOL_KNOWLEDGE%\case数据\CFD_solver_recipe.md`（伪时间 CFL/PID/Anderson、两相 segaacc）或 `EC_solver_recipe.md`（tcd: initstep=1/maxiter5/pardiso+mumpsalloc）——对照"官方设计点"再动手；几何容差 auto 实际值 = 尺寸×1e-10（build 后 usedrepairtol 可读回） |
-| 收到未知 .mph | `python %COMSOL_KNOWLEDGE%\case数据\scripts\offline_mph_reader.py <模型>` 秒出档案（参数/物理×目录交叉/研究拓扑/材料/license），不必先起 COMSOL |
+| 收到未知 .mph | 优先调用免进程 MCP 工具 `model_dossier(<模型路径>)`（或运行 `offline_mph_reader.py <模型>`）秒出档案（参数/物理×目录交叉/研究拓扑/材料/license），不必先起 COMSOL |
 | 选材料/配材料 | `%COMSOL_KNOWLEDGE%\case数据\material_requirement_map.json`（物理类→mat.X 需求→供给模型）+ `material_lib_map.json`（17 官方库；battery_lib 石墨带 OCV 插值） |
 | 批量/扫掠选型 | `%COMSOL_KNOWLEDGE%\case数据\orchestration_map.json`：Parametric=进程内（快、共死）；**BatchSweep=每参数点独立 comsolbatch.exe + -recover 断点续跑**；sweeptype=sparse=稀疏网格 DOE |
 | 非标准物理 | MCP `physicsbuilder_generate → register → 重启会话 → physics().create`（Poisson 实测解析解 5 位命中）；写耦合范本看 `coupling_wiring.json`（arg.X_here 约定） |
@@ -77,7 +76,7 @@ python "$env:SKILLS_ROOT\comsol-mcp-automation\scripts\probe_comsol_env.py"
 python "$env:SKILLS_ROOT\comsol-mcp-automation\scripts\probe_comsol_env.py" --json
 ```
 
-`SKILLS_ROOT` is this skill pack's root (set it before use; on the exporting machine the live copy sits under `%USERPROFILE%\.agents\skills`).
+`SKILLS_ROOT` is this skill pack's root (set it before use; typically `%USERPROFILE%\.agents\skills`).
 
 If `python` is not on `PATH`, use the full interpreter path instead of the literal `python` command.
 
@@ -107,9 +106,9 @@ Default path selection:
 
 ### 3. Use the MCP server or direct MPh sequence when possible
 
-If the MCP server is registered, prefer MCP tool calls (`comsol_start`, `model_create`, `geometry_add_block`, `physics_add_*`, `mesh_create`, `study_solve`, `results_evaluate`) as listed in [references/mcp-server.md](references/mcp-server.md). These tools handle the full pipeline without writing code (fork v6.5 deployed locally = 138 tools; includes static_catalog_*, physicsbuilder_*, model_dossier, solver_recipe, knowledge_query; active after the host reconnects its MCP session).
+If the MCP server is registered, prefer MCP tool calls (`comsol_start`, `model_create`, `geometry_add_block`, `physics_add_*`, `mesh_create`, `study_solve`, `results_evaluate`) as listed in [references/mcp-server.md](references/mcp-server.md). These tools handle the full pipeline without writing code (140 upstream tools / 142 fork tools; includes `static_catalog_*`, `physicsbuilder_*`, `model_dossier`, PR #27 selection write tools, plus fork `solver_recipe` and `knowledge_query`; active after the host reconnects its MCP session).
 
-For nested physics features (e.g. electrode reactions under an ElectrodeSurface), solver configuration details, and postprocessing node creation, use the write-path tools — `physics_feature_create/_set/_toggle`, `solver_feature_set`, `results_node_create` — documented in [references/audit-write-tools.md](references/audit-write-tools.md). Find exact feature-type and property names by exporting Java from a GUI-built example (`model_export_java`), never from memory.
+For nested physics features (e.g. electrode reactions under an ElectrodeSurface), selection reassignment (`physics_set_feature_selection`, `physics_set_interface_selection`, `geometry_set_feature_selection`, `geometry_feature_delete`), solver configuration details, and postprocessing node creation, use the write-path tools — `physics_feature_create/_set/_toggle`, `solver_feature_set`, `results_node_create` — documented in [references/audit-write-tools.md](references/audit-write-tools.md). Find exact feature-type and property names via `static_catalog_*` or by exporting Java from a GUI-built example (`model_export_java`), never from memory.
 
 If MPh is the only option, drop to `model.java` for boolean ops, physics interface registration, materials, named selections, and mesh sequences - these are not stable in MPh's high-level API.
 
@@ -162,7 +161,7 @@ Read [references/mph-mcp-gotchas.md](references/mph-mcp-gotchas.md) when you hit
 For documentation:
 
 - prefer the installed COMSOL docs under the detected COMSOL root
-- use `pdf_search` to query the local PDF knowledge base (chunk 数与 PDF 数随机器变化,以 `pdf_search_status` 实测为准 — 本机 36,798 chunks;see `references/mcp-server.md` § "Data paths" for paths and the ⚠️ 跨机器复用警告)
+- use `pdf_search` to query the local PDF knowledge base (chunk count and PDF count vary by machine; verify via `pdf_search_status`; see `references/mcp-server.md` § "Data paths")
 - do not copy entire manuals into the skill; keep the skill lightweight and path-driven
 
 ### 7. Troubleshoot systematically
@@ -175,8 +174,8 @@ For documentation:
 
 ## References
 
-- Read [references/mcp-server.md](references/mcp-server.md) for the MCP tool catalogue (fork v3 = 135 tools = 103 upstream + 32 fork-added (incl. static_catalog_* 7, physicsbuilder_* 3); deployed locally 2026-10-18, active after reconnecting the MCP session), install steps, known limitations, and the field known-issues traps (#2 multi-stage dataset default, #3 sync-solve deadlock, #4 non-editable-selection errors — this machine: installed, registered as `comsol`).
-- Read [references/audit-write-tools.md](references/audit-write-tools.md) for the audit/diff/write-path workflow (`model_audit`, `model_diff`, `model_export_java`, `geometry_boundary_info`, `physics_feature_*`, `solver_feature_*`, `results_node_*`) — mandatory before/after modifying complex models, plus the client-API gotchas and the run-regression-before-sync convention for MCP code changes.
+- Read [references/mcp-server.md](references/mcp-server.md) for the MCP tool catalogue (140 upstream tools incl. PR #25/#27/#28; 142 tools in the extended fork with `solver_recipe` + `knowledge_query`), install steps, known limitations, and the field known-issues traps (#2 multi-stage dataset default, #3 sync-solve deadlock, #4 non-editable-selection errors).
+- Read [references/audit-write-tools.md](references/audit-write-tools.md) for the audit/diff/write-path workflow (`model_audit`, `model_diff`, `model_export_java`, `geometry_boundary_info`, `physics_feature_*`, `physics_set_*_selection`, `geometry_feature_delete`, `geometry_set_feature_selection`, `solver_feature_*`, `results_node_*`) — mandatory before/after modifying complex models, plus the client-API gotchas and offline regression test conventions.
 - Read [references/runtime-modes.md](references/runtime-modes.md) to choose between MCP server, direct MPh, Java export, and `.mph` batch runs.
 - Read [references/workflow.md](references/workflow.md) for the end-to-end automation sequence and handoff points.
 - Read [references/mph-mcp-gotchas.md](references/mph-mcp-gotchas.md) for common MPh and MCP implementation pitfalls (StoreSolution dataset binding trap, mass flux vs molar flux units, stiff segregated solver maxsegiter tuning, material input scope, CFD 3D velocity volume vs streamline/slice visibility, COMSOL 6.2/6.3 modern InletBoundary/OutletBoundary deprecation upgrade, Fluent vs COMSOL CHT setup paradigm, and Form Union coplanar boundary merging).

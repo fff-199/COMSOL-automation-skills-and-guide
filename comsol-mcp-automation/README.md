@@ -1,6 +1,6 @@
 # comsol-mcp-automation
 
-Use when the user wants to automate COMSOL Multiphysics on this Windows machine through an MCP server (125 tools: geometry, physics, BCs, materials, mesh, solve, results, plus exhaustive model audit/diff and nested-feature/solver/postprocessing write-paths), MPh, Java export, or batch workflows: probe the local COMSOL environment, start or connect sessions, load or create models, change parameters, build geometry, assign physics or boundary conditions, mesh, solve, extract results, export artifacts, or search installed COMSOL documentation. Prefer this skill for direct automation and execution-path decisions between MCP server, MPh, Java export, and existing `.mph` batch runs. Combine with `comsol-physics-materials` when the task also needs physics interface selection, materials definition, or application library example matching.
+Use when the user wants to automate COMSOL Multiphysics on this Windows machine through an MCP server (140 upstream / 142 fork tools: geometry, physics, BCs, materials, mesh, solve, results, plus exhaustive model audit/diff, nested-feature/selection/geometry/solver/postprocessing write-paths, 7 session-free `static_catalog_*` tools, 3 `physicsbuilder_*` tools, and simulation knowledge tools `model_dossier` / `solver_recipe` / `knowledge_query`), MPh, Java export, or batch workflows: probe the local COMSOL environment, start or connect sessions, load or create models, change parameters, build geometry, assign physics or boundary conditions, mesh, solve, extract results, export artifacts, or search installed COMSOL documentation. Prefer this skill for direct automation and execution-path decisions between MCP server, MPh, Java export, and existing `.mph` batch runs. Combine with `comsol-physics-materials` when the task also needs physics interface selection, materials definition, or application library example matching, or `comsol-mesh-engineering` for advanced meshing.
 
 ## Portable Entry Point
 
@@ -125,8 +125,8 @@ For documentation:
 
 ## References
 
-- Read [references/mcp-server.md](references/mcp-server.md) for the 125-tool MCP catalogue (this machine's fork), install steps, and known limitations.
-- Read [references/audit-write-tools.md](references/audit-write-tools.md) for the audit/diff/write-path workflow (`model_audit`, `model_diff`, `model_export_java`, `geometry_boundary_info`, `physics_feature_*`, `solver_feature_*`, `results_node_*`) - mandatory before/after modifying complex models.
+- Read [references/mcp-server.md](references/mcp-server.md) for the 140-upstream / 142-fork MCP tool catalogue, install steps, and known limitations.
+- Read [references/audit-write-tools.md](references/audit-write-tools.md) for the audit/diff/write-path workflow (`model_audit`, `model_diff`, `model_export_java`, `geometry_boundary_info`, `physics_feature_*`, `physics_set_*_selection`, `geometry_feature_delete`, `geometry_set_feature_selection`, `solver_feature_*`, `results_node_*`) - mandatory before/after modifying complex models.
 - Read [references/runtime-modes.md](references/runtime-modes.md) to choose between MCP server, direct MPh, Java export, and `.mph` batch runs.
 - Read [references/workflow.md](references/workflow.md) for the end-to-end automation sequence and handoff points.
 - Read [references/mph-mcp-gotchas.md](references/mph-mcp-gotchas.md) for common MPh and MCP implementation pitfalls (StoreSolution dataset binding trap, mass flux vs molar flux units, stiff segregated solver maxsegiter tuning, material input scope, CFD 3D velocity volume vs streamline/slice visibility, COMSOL 6.2/6.3 modern InletBoundary/OutletBoundary deprecation upgrade, Fluent vs COMSOL CHT setup paradigm, and Form Union coplanar boundary merging).

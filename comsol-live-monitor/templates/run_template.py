@@ -20,18 +20,21 @@ import sys
 import time
 import traceback
 
-# ===== 1. 运行环境配置（推荐设置独立临时目录，避免 C 盘空间耗尽）=====
-os.environ.setdefault("COMSOL_TEMP", r"D:\comsol_temp")
-os.environ.setdefault("TMP", r"D:\comsol_temp")
-os.environ.setdefault("TEMP", r"D:\comsol_temp")
+# ===== 1. 运行环境配置（推荐设置独立临时目录，避免系统盘空间耗尽）=====
+import tempfile
+_default_temp = os.environ.get("COMSOL_TEMP") or os.path.join(tempfile.gettempdir(), "comsol_temp")
+os.makedirs(_default_temp, exist_ok=True)
+os.environ.setdefault("COMSOL_TEMP", _default_temp)
+os.environ.setdefault("TMP", _default_temp)
+os.environ.setdefault("TEMP", _default_temp)
 os.environ["PYTHONIOENCODING"] = "utf-8"
 
 import mph
 
 # ===== 2. 仿真配置区（按实际任务修改）=====
-IN_MODEL = r"E:\comsol files\model\input_model.mph"
-OUT_PREFIX = r"E:\comsol files\model\output_case"
-MONITOR_DIR = r"E:\comsol files\model\monitor_run"
+IN_MODEL = r"<project_dir>\input_model.mph"
+OUT_PREFIX = r"<project_dir>\output_case"
+MONITOR_DIR = r"<project_dir>\monitor_run"
 CORES = 16  # 分配给 COMSOL 内核的 CPU 核心数
 STUDIES = ["std1", "std2"]  # 依序求解的研究列表（如预求解 + 瞬态求解）
 FIELD_GATES = ["phil", "cCu", "cH"]  # 求解完成后执行 NaN/极值质量门检查的物理场表达式

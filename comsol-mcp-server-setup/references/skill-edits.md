@@ -125,11 +125,11 @@ Restart the host agent after editing.
 
 ## Tool catalogue
 
-See `references/tool-catalogue.md` (in `comsol-mcp-server-setup`) — Session (4) / Model (9) / Geometry (14) / Physics (16) / Mesh (3) / Study (8) / Results (9) / Knowledge (8).
+See `references/tool-catalogue.md` (in `comsol-mcp-server-setup`) — 140 upstream tools (142 in extended fork): Session (4) / Model (11) / Parameters (5) / Geometry (15) / Physics (29) / Electrochemistry (10) / Mesh (4) / Study (9) / Results (8) / Audit (4) / Write-path & Selection (22) / Static Catalog (7) / PhysicsBuilder (3) / Simulation Knowledge (3) / Knowledge (8).
 
 ## Known limitations
 
 - One COMSOL client per Python process (singleton).
-- Mesh control is shallow (3 tools, auto-mesh oriented). For mesh sequences with size, distribution, swept layers, or boundary-layer meshes, fall back to Java export.
+- Mesh control is shallow (4 tools, auto-mesh oriented). For mesh sequences with size, distribution, swept layers, or boundary-layer meshes, fall back to Java export or `comsol-mesh-engineering`.
 - First start is slow — sentence-transformers model download.
 ```

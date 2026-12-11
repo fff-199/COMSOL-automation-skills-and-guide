@@ -119,7 +119,7 @@ pg.run()
 
 - **前置理论输入**：当遇到流动边界层问题时，联动 `cfd-boundary-layer-yplus` 计算目标 $y^+$ 与壁面剪切尺度；
 - **物理场与材料输入**：物理场选型、边界条件和温变/浓变物性由 `comsol-physics-materials` 提供；
-- **底层驱动引擎**：网格参数的执行通过 `comsol-mcp-automation`（MCP 125 工具链或 MPh/Java 批处理）落地；
+- **底层驱动引擎**：网格参数的执行通过 `comsol-mcp-automation`（MCP 140/142 工具链或 MPh/Java 批处理）落地；
 - **求解监控闭环**：求解阶段强制联动 `comsol-live-monitor`，如果监控到前几步残差震荡或报 `Negative Jacobian`，立即返回本技能检查网格倒置与过渡深度。
 
 ---

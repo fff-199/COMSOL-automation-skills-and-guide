@@ -222,5 +222,4 @@ figures + a dated markdown report, all under one `margin_map_<date>/` folder;
 per-frame metrics in a compact JSON for the time-axis studies.
 
 ---
-*Source project: `D:\VScode file\comsol\diagnostics\5v` (真实旋转阴极高电压仿真
-交接_20260808.md §12; enhanced/docs/margin_map_20260827/).*
+*Derived from a real rotating-cathode high-voltage electrochemical diagnostic workflow (margin-map & limiting-current autopsy).*

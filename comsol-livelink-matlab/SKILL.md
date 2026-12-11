@@ -9,18 +9,15 @@ Drive, automate, and co-simulate COMSOL Multiphysics from MATLAB on this Windows
 
 ## Paths (Adaptation Points - Resolve Per Machine)
 
-Resolve paths from environment variables first, falling back to the exporting-machine values
-below. Every machine has its own canonical values: consult the `local-environment` skill of
-whichever copy of the skills pack you are running (the cloud-synced repo template copy and the
-installed-machine copy intentionally differ — do not merge them).
+Resolve paths from environment variables first, falling back to standard COMSOL/MATLAB installation roots on the target machine:
 
-- `COMSOL_ROOT` - COMSOL Multiphysics root (exporting machine: `F:\comsol\COMSOL63\Multiphysics`, COMSOL 6.3)
+- `COMSOL_ROOT` - COMSOL Multiphysics install root (e.g., `C:\Program Files\COMSOL\COMSOL64\Multiphysics` or `COMSOL63`)
   - LiveLink MLI: `%COMSOL_ROOT%\mli`
   - Server binary: `%COMSOL_ROOT%\bin\win64\comsolmphserver.exe`
-  - GUI launcher: `%COMSOL_ROOT%\COMSOL Launchers\COMSOL Multiphysics Server 6.3.lnk`
-- `MATLAB_EXE` - MATLAB executable (exporting machine: `D:\matlab\bin\matlab.exe`, R2024b)
+  - GUI launcher: `%COMSOL_ROOT%\COMSOL Launchers\COMSOL Multiphysics Server <ver>.lnk`
+- `MATLAB_EXE` - MATLAB executable (e.g., `C:\Program Files\MATLAB\R2024b\bin\matlab.exe`)
 - MATLAB Userpath: `%USERPROFILE%\Documents\MATLAB`
-- COMSOL login profile: `%USERPROFILE%\.comsol\v63\login.properties` (credentials pre-configured on the exporting machine)
+- COMSOL login profile: `%USERPROFILE%\.comsol\v63\login.properties` (or `v64` for COMSOL 6.4)
 
 ## Quick Start (Two Working Patterns)
 

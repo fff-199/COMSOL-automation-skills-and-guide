@@ -13,13 +13,16 @@ $comsolRoot = if ($env:COMSOL_ROOT) {
     $env:COMSOL_ROOT
 } else {
     $candidates = @(
-        'F:\comsol\COMSOL63\Multiphysics',
-        'D:\Program Files\COMSOL\COMSOL64\Multiphysics',
         'C:\Program Files\COMSOL\COMSOL64\Multiphysics',
-        'C:\Program Files\COMSOL\COMSOL63\Multiphysics'
+        'C:\Program Files\COMSOL\COMSOL63\Multiphysics',
+        'D:\Program Files\COMSOL\COMSOL64\Multiphysics',
+        'D:\Program Files\COMSOL\COMSOL63\Multiphysics'
     )
     $found = $candidates | Where-Object { Test-Path (Join-Path $_ "bin\win64\comsolmphserver.exe") } | Select-Object -First 1
-    if ($found) { $found } else { 'F:\comsol\COMSOL63\Multiphysics' }
+    if ($found) { $found } else {
+        Write-Error "COMSOL_ROOT is not set and no standard COMSOL installation was found. Set `$env:COMSOL_ROOT."
+        exit 1
+    }
 }
 $serverExe = Join-Path $comsolRoot "bin\win64\comsolmphserver.exe"
 

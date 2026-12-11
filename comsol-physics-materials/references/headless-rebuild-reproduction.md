@@ -8,9 +8,8 @@ literature signatures. Use this file when you need to **reproduce a published
 model or an Application Library case as a from-scratch scripted build**, or when
 a headless build fails in ways the error message does not explain.
 
-Companion assets that actually ran (copy patterns from them):
-`F:\comsol files\电化学\frontier_battery\` — `build_*.py` / `export_*.py` /
-`analyze_*.py` / `comsol_csv.py` / `README_复现报告.md`.
+Typical companion pipeline layout (`<project_root>/frontier_battery/`):
+`build_*.py` / `export_*.py` / `analyze_*.py` / `comsol_csv.py` / `README_复现报告.md`.
 
 ---
 

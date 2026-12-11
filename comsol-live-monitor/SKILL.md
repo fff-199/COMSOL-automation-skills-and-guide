@@ -30,7 +30,7 @@ description: "COMSOL 后台求解全流程实时监控与诊断规范（Windows 
 | 验收门槛规范 | `references/solve-acceptance-gates.md` | 瞬态/稳态推进证据、分解扫描台账（Factorization Sweep Ledger）、变量尺度门 |
 
 *环境路径自适应*：
-- 本机基准环境（`local-environment`）：Python 解释器优先使用 PATH 或虚拟环境（如 `D:\PythonEnv\ptenv\Scripts\python.exe`）；COMSOL 临时目录设为 `D:\comsol_temp`（避免 C 盘空间溢出）。
+- 环境约定：Python 解释器优先使用 PATH 或项目虚拟环境（如 `<venv>\Scripts\python.exe`）；推荐将 `COMSOL_TEMP` 指向高速非系统盘临时目录（如 `<fast-disk>\comsol_temp`，避免 C 盘空间溢出）。
 - 跨机器使用时，监控脚本根目录可通过环境变量 `$env:COMSOL_MONITOR_ROOT` 或相对路径解析。
 
 ---
@@ -65,8 +65,9 @@ monitor_xxx/
 1. **环境与编码**（在 `import mph` 前注入）：
    ```python
    import os
-   os.environ["COMSOL_TEMP"] = r"D:\comsol_temp"
-   os.environ["TMP"] = r"D:\comsol_temp"; os.environ["TEMP"] = r"D:\comsol_temp"
+   temp_dir = os.environ.get("COMSOL_TEMP", r"<fast-disk>\comsol_temp")
+   os.environ["COMSOL_TEMP"] = temp_dir
+   os.environ["TMP"] = temp_dir; os.environ["TEMP"] = temp_dir
    os.environ["PYTHONIOENCODING"] = "utf-8"
    ```
 2. **启动内核**：`client = mph.start(cores=N)`（**切勿添加 version= 参数**，避免 COMSOL 6.x 触发 `LookupError`）。

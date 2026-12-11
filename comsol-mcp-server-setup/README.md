@@ -1,6 +1,6 @@
 # comsol-mcp-server-setup
 
-Portable recipe for upgrading any host AI agent's `comsol-mcp-automation` skill so it can drive COMSOL Multiphysics end-to-end (geometry → physics → mesh → solve → results) through the open-source **wjc9011 COMSOL MCP server** (125 MCP tools).
+Portable recipe for upgrading any host AI agent's `comsol-mcp-automation` skill so it can drive COMSOL Multiphysics end-to-end (geometry → physics → mesh → solve → results) through the open-source **wjc9011 COMSOL MCP server** (140 upstream tools / 142 extended fork tools).
 
 ## What this skill is
 
@@ -19,7 +19,7 @@ After applying this skill, the agent can build COMSOL models from natural-langua
 - `SKILL.md` — full step-by-step procedure (Quick Start, Prerequisites, 6 steps, Rollback, Known pitfalls).
 - `references/probe-patch.md` — exact code blocks to add/replace in the probe so it discovers COMSOL's bundled JRE and detects the MCP server registration.
 - `references/skill-edits.md` — exact diffs to apply to the existing `comsol-mcp-automation/SKILL.md` and `references/runtime-modes.md`, plus the full text of the new `references/mcp-server.md` file.
-- `references/tool-catalogue.md` — the 125 MCP tools grouped by category, for the agent to reference when planning a build.
+- `references/tool-catalogue.md` — the full 140-upstream / 142-fork MCP tool catalogue grouped by category, for the agent to reference when planning a build.
 
 ## Portability notes
 

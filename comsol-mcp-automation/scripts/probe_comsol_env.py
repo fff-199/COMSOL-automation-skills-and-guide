@@ -356,7 +356,7 @@ def get_mcp_server_info() -> dict[str, object]:
 
     candidates = [
         Path(os.environ.get("COMSOL_AUTOMATION_ROOT", "") or ".") / "COMSOL_Multiphysics_MCP",
-        Path("D:/VScode file/github/COMSOL_Multiphysics_MCP"),
+        Path.home() / ".agents" / "COMSOL_Multiphysics_MCP",
         Path.home() / "code" / "COMSOL_Multiphysics_MCP",
         Path.home() / "COMSOL_Multiphysics_MCP",
     ]

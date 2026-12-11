@@ -130,8 +130,8 @@ under `comsol-mcp-automation/scripts/` are obsolete — always use the toolkit):
 Install into the interpreter selected by `probe_comsol_env.py`:
 
 ```powershell
-$toolkit = if ($env:COMSOL_MONITOR_ROOT) { $env:COMSOL_MONITOR_ROOT } else { 'D:\comsol file\comsol agent setup_local' }
-& "D:\path\to\python.exe" -m pip install -r (Join-Path $toolkit "requirements.txt")
+$toolkit = if ($env:COMSOL_MONITOR_ROOT) { $env:COMSOL_MONITOR_ROOT } else { Join-Path $env:SKILLS_ROOT 'comsol-live-monitor\scripts' }
+& "<path-to-python.exe>" -m pip install -r (Join-Path $toolkit "requirements-monitor.txt")
 ```
 
 The requirements are:
@@ -150,7 +150,7 @@ independent process, redirects standard streams, writes `launch.json`, and opens
 the dashboard unless `-NoOpenDashboard` is supplied.
 
 ```powershell
-$toolkit = if ($env:COMSOL_MONITOR_ROOT) { $env:COMSOL_MONITOR_ROOT } else { 'D:\comsol file\comsol agent setup_local' }
+$toolkit = if ($env:COMSOL_MONITOR_ROOT) { $env:COMSOL_MONITOR_ROOT } else { Join-Path $env:SKILLS_ROOT 'comsol-live-monitor\scripts' }
 $launcher = Join-Path $toolkit "Start-ComsolMonitored.ps1"
 
 & $launcher `
@@ -189,7 +189,7 @@ Use `watch` only when another process already enabled the filename progress
 stream and its PID is known:
 
 ```powershell
-$tk = if ($env:COMSOL_MONITOR_ROOT) { $env:COMSOL_MONITOR_ROOT } else { 'D:\comsol file\comsol agent setup_local' }
+$tk = if ($env:COMSOL_MONITOR_ROOT) { $env:COMSOL_MONITOR_ROOT } else { Join-Path $env:SKILLS_ROOT 'comsol-live-monitor\scripts' }
 $tool = Join-Path $tk "comsol_live_monitor.py"
 
 python $tool watch `
